@@ -47,6 +47,11 @@ public abstract class LibraryItem implements Loanable{
 
     public abstract double calculateLateFee(int daysLate);
 
+    // to return the member who borrowed this item
+    public Member getBorrower(){
+        return borrower;
+    }
+
     @Override
     public void loan(Member member)  throws ItemNotAvailableException {
         if(isBorrowed){
@@ -58,7 +63,7 @@ public abstract class LibraryItem implements Loanable{
         setBorrowed(true);
         borrower = member;
         member.incrementBorrowedCount();
-        System.out.println(getTitle()+" is loaned to "+member.getName());
+        //System.out.println(getTitle()+" is loaned to "+member.getName());
     }
 
     @Override
@@ -71,7 +76,7 @@ public abstract class LibraryItem implements Loanable{
             borrower.decrementBorrowedCount();
             borrower=null;
         }
-        System.out.println(getTitle()+" is returned");
+        //System.out.println(getTitle()+" is returned");
     }
 
     @Override
