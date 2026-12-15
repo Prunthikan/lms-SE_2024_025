@@ -7,6 +7,7 @@ import lms.model.Student;
 import lms.model.Staff;
 import lms.service.Library;
 import lms.ui.MainFrame;
+import lms.service.LibraryController;
 
 import javax.swing.SwingUtilities;
 
@@ -47,7 +48,9 @@ public class GuiMain{
         library.addMember(student);
         library.addMember(staff);
 
+        LibraryController controller = new LibraryController(library);
+
         // Open GUI on Event Dispatch Thread
-        SwingUtilities.invokeLater(() -> new MainFrame(library).setVisible(true));
+        SwingUtilities.invokeLater(() -> new MainFrame(controller).setVisible(true));
     }
 }
