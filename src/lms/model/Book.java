@@ -1,6 +1,7 @@
 
 package lms.model;
 
+
 public class Book extends LibraryItem implements Reservable{
 
     private String author;
