@@ -10,6 +10,9 @@ import lms.exception.ItemNotAvailableException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 public class LibraryController{
 
@@ -50,7 +53,6 @@ public class LibraryController{
         LibraryItem item;
 
         switch (type){
-
             case "Book":
                 item = new Book(id, title, detail);
                 break;
@@ -69,12 +71,7 @@ public class LibraryController{
             case "Magazine":
                 try {
                     int issueNumber = Integer.parseInt(detail);
-                    item = new Magazine(
-                            id,
-                            title,
-                            String.valueOf(issueNumber)
-                    );
-
+                    item = new Magazine(id, title, String.valueOf(issueNumber));
                 }
                 catch (NumberFormatException e){
                     throw new IllegalArgumentException("Duration must be a whole number");
@@ -84,7 +81,6 @@ public class LibraryController{
             default:
                 throw new IllegalArgumentException("Invalid item type");
         }
-
         library.addItem(item);
     }
 
@@ -106,5 +102,41 @@ public class LibraryController{
     // Get all members
     public List<Member> getMembers(){
         return library.getMembers();
+    }
+
+    public List<LibraryItem>search(String text){
+        if (text == null||text.trim().isEmpty()) {
+            return library.getItems();
+        }
+        return library.search(text);
+    }
+
+    public String loanReport(){
+        List<LibraryItem> items = library.getItems();
+        long available = items.stream().filter(item->!item.isBorrowed()).count();
+        long currentlyOnLoan = items.stream().filter(item->item.isBorrowed()).count();
+        Map<String, Long> memberLoans = items.stream().filter(item -> item.isBorrowed()).collect(
+                        Collectors.groupingBy(
+                                item -> item.getBorrower().getName(), TreeMap::new, Collectors.counting()));
+        StringBuilder report =new StringBuilder();
+        report.append("Available: ").append(available).append("\n");
+        report.append("Currently on loan: ").append(currentlyOnLoan).append("\n\n");
+        report.append("Loans per member:\n");
+
+        if (memberLoans.isEmpty()){
+            report.append("No items are currently borrowed.\n");
+        }
+        else {
+            for (Map.Entry<String, Long> entry:memberLoans.entrySet()){
+                report.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+            }
+        }
+        return report.toString();
+    }
+    public List<String> borrowedBookTitles() {
+        return library.getItems().stream().filter(item -> item instanceof Book)
+                .filter(item -> item.isBorrowed())
+                .map(item -> item.getTitle())
+                .sorted(String.CASE_INSENSITIVE_ORDER).collect(Collectors.toList());
     }
 }
